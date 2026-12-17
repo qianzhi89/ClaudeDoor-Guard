@@ -1,0 +1,48 @@
+name: Build Windows & macOS
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile Windows native WPF executable
+        shell: powershell
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\Build-ClaudeDoor.ps1 -OutputPath .\ClaudeDoor-Windows.exe
+          Get-Item .\ClaudeDoor-Windows.exe
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClaudeDoor-Windows-x64
+          path: ClaudeDoor-Windows.exe
+
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile macOS Universal native app
+        run: |
+          cd "mac版本"
+          chmod +x build.sh
+          ./build.sh --universal
+          ls -la ClaudeDoor.app/Contents/MacOS/ClaudeDoor
+          lipo -info ClaudeDoor.app/Contents/MacOS/ClaudeDoor
+          zip -r ../ClaudeDoor-macOS-Universal.zip ClaudeDoor.app
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClaudeDoor-macOS-Universal
+          path: ClaudeDoor-macOS-Universal.zip
