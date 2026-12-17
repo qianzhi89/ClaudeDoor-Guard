@@ -808,7 +808,7 @@ enum SecurityScanner {
                 completionHandler(.performDefaultHandling, nil)
                 return
             }
-            var cfErr: Unmanaged<CFError>?
+            var cfErr: CFError?
             var ok = SecTrustEvaluateWithError(trust, &cfErr)
             var issuer = "CA 正常"
 
@@ -831,7 +831,7 @@ enum SecurityScanner {
             certValid = ok
             if ok {
                 issuerLabel = issuer
-            } else if let err = cfErr?.takeRetainedValue() {
+            } else if let err = cfErr {
                 issuerLabel = (err as Error).localizedDescription
             } else {
                 issuerLabel = issuer
