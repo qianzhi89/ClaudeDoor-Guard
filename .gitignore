@@ -1,0 +1,13 @@
+# Local backups & build artifacts
+_backup_orig/
+*.exe
+*.app/
+*.pdb
+*.lnk
+*.log
+
+# Legacy proxy-relay files (not part of open-source build)
+ClashIp.cs
+ClashTunnel.cs
+PinnedProxy.cs
+测试/
